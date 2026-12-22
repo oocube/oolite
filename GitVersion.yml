@@ -12,8 +12,8 @@ calculation:
 
     release:
       regex: ^release/(.+)$
+      label: ''
       increment: Patch
-      mode: ContinuousDelivery
       is-release-branch: true
 
 output: {}
