@@ -16,7 +16,6 @@ calculation:
       mode: ContinuousDelivery
       source-branches: ['master', 'main', 'support']
       is-release-branch: true
-      prevent-increment-of-merged-branch: true
 
 output: {}
 
