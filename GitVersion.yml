@@ -7,7 +7,6 @@ calculation:
       regex: ^main$|^master$
       increment: Minor
       mode: ContinuousDelivery
-      prevent-increment-of-merged-branch: true
       tracks-release-branches: false
       is-release-branch: false
 
