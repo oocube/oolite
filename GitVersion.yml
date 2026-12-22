@@ -14,7 +14,6 @@ calculation:
       regex: ^release/(.+)$
       increment: Patch
       mode: ContinuousDelivery
-      source-branches: ['master', 'main', 'support']
       is-release-branch: true
 
 output: {}
