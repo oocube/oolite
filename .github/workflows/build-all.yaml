@@ -21,6 +21,45 @@ jobs:
           clang-format-version: '22'
           check-path: 'src'
 
+  version-number:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Oolite
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Install GitVersion
+        uses: gittools/actions/gitversion/setup@v5.0.0
+        with:
+          versionSpec: '7.0.x'
+
+      - name: Determine Version
+        id: gitversion
+        uses: gittools/actions/gitversion/execute@v5.0.0
+
+      - id: output1
+        run: |
+          set -x
+          printenv | grep GitVersion_ | sort
+          echo "GITVERSION_SEMVER=${GitVersion_SemVer}" >> "$GITHUB_OUTPUT"
+          echo "GITVERSION_ASSEMBLYSEMVER=${GitVersion_AssemblySemVer}" >> "$GITHUB_OUTPUT"
+          echo "GITVERSION_MAJORMINORPATCH=${GitVersion_MajorMinorPatch}" >> "$GITHUB_OUTPUT"
+          echo "GITVERSION_MAJOR=${GitVersion_Major}" >> "$GITHUB_OUTPUT"
+          echo "GITVERSION_MINOR=${GitVersion_Minor}" >> "$GITHUB_OUTPUT"
+          echo "GITVERSION_PATCH=${GitVersion_Patch}" >> "$GITHUB_OUTPUT"
+          echo "DEBIAN_PKGVERSION=${GitVersion_Major}.${GitVersion_Minor}-${GitVersion_Patch}" >> "$GITHUB_OUTPUT"
+          if [ "${GitVersion_Major}" == "0" ]
+          then
+            echo "MACOS_MAJORMINORPATCH=1.${GitVersion_Minor}.${GitVersion_Patch}" >> "$GITHUB_OUTPUT"
+          else
+            echo "MACOS_MAJORMINORPATCH=${GitVersion_MajorMinorPatch}" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$GITHUB_REF_NAME" != "master" ]
+          then
+            echo "FLAVOR=_${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            echo "FLAVOR2=-${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
   build-github-pages:
     runs-on: ubuntu-latest
     permissions:
@@ -167,7 +206,7 @@ jobs:
     steps:
       - name: Update Ubuntu
         run: |
-          apt update          
+          apt update
           apt install -y git curl ca-certificates zip
       - name: Pre-setup ownership
         run: |
@@ -430,32 +469,32 @@ jobs:
       - name: Calculate version number and set VER_FULL
         id: version
         run: |
-          set -x          
+          set -x
           # 1. Check that there are exactly 12 files recursively in the artifacts directory: for each
           #    of SpiderMonkey and QuickJS an AppImage, two flatpaks (app and debug), an NSIS installer
           #    and a DMG, plus the documentation zip and the artifact.tar produced by GitHub pages
           FILE_COUNT=$(find artifacts -type f | wc -l)
-          echo "Total files found: $FILE_COUNT"          
+          echo "Total files found: $FILE_COUNT"
           if [[ "$FILE_COUNT" -ne 12 ]]; then
             FILE_LIST=$(find artifacts -type f | tr '\n' ',' | sed 's/,$//')
             echo "❌ Expected exactly 12 files, but found $FILE_COUNT: ($FILE_LIST)." >&2
             exit 1
           fi
           # 2. Get the path of the SpiderMonkey AppImage
-          APPIMAGE_PATH=$(find artifacts/oolite-linux-appimage-deployment -type f -name "*.AppImage" | head -n 1)          
+          APPIMAGE_PATH=$(find artifacts/oolite-linux-appimage-deployment -type f -name "*.AppImage" | head -n 1)
           if [[ -z "$APPIMAGE_PATH" ]]; then
             echo "❌ No AppImages found in the downloaded artifacts!" >&2
             exit 1
           fi
-          echo "Found AppImage: $APPIMAGE_PATH"                    
+          echo "Found AppImage: $APPIMAGE_PATH"
           # 3. Run with packageinfo and extract the string inside quotes
           chmod +x "$APPIMAGE_PATH"
-          VER_FULL=$("$APPIMAGE_PATH" packageinfo | awk -F'"' '/^[[:space:]]*version =/ {print $2; exit}')           
+          VER_FULL=$("$APPIMAGE_PATH" packageinfo | awk -F'"' '/^[[:space:]]*version =/ {print $2; exit}')
           if [[ -z "$VER_FULL" ]]; then
             echo "❌ Failed to extract version string from packageinfo output!" >&2
             exit 1
           fi
-          echo "Extracted Version: $VER_FULL"          
+          echo "Extracted Version: $VER_FULL"
           # 4. Output the extracted version for subsequent steps
           echo "VER_FULL=$VER_FULL" >> "$GITHUB_OUTPUT"
       - name: Remove old prereleases
