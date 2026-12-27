@@ -24,6 +24,8 @@ run_test() {
 
     local BUILD_TYPE="${1:-dev}"
     local TARGET_DIR=$(readlink -f "../build/meson_${BUILD_TYPE}/oolite.app")
+
+    #  allow software rendering on CI workers
     if [[ -v MINGW_PREFIX ]]; then
         local MESA_DLL="${MINGW_PREFIX}/bin/opengl32.dll"
         if [[ -f "$MESA_DLL" ]]; then
@@ -50,6 +52,15 @@ run_test() {
         return 1
     fi
     output_log "$OOLITE_LOG"
+
+    # cleanup modifications for allow software rendering on CI workers
+    if [[ -v MINGW_PREFIX ]]; then
+        local MESA_DLL="${TARGET_DIR}/opengl32.dll"
+        if [[ -f "$MESA_DLL" ]]; then
+            echo "📦 Removing $MSYSTEM Mesa driver from $TARGET_DIR"
+            rm "$MESA_DLL"
+        fi
+    fi
 
     echo "✅ Oolite test completed successfully"
     popd
