@@ -1,4 +1,3 @@
-#!/bin/bash -x
 #
 # bump version to ${VER_FULL}
 #
@@ -12,6 +11,8 @@ fi
 OLD_VERSION=1.93
 
 bump_version() {
+    echo Bumping version $VER_FULL into ${1}...
+
     # Detect BSD version GNU
     if sed --version >/dev/null 2>&1
     then
@@ -23,4 +24,4 @@ bump_version() {
     fi
 }
 
-bump_version file
+bump_version Resources/InfoPlist.strings

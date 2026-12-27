@@ -88,11 +88,6 @@ meson_setup() {
             exit 1
         fi
     fi
-
-    pwd
-    ls -la
-    set
-    VER_FULL=v${VER_FULL} ShellScripts/common/bump_version.sh
 }
 
 meson_compile() {
