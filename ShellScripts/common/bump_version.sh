@@ -11,7 +11,7 @@ fi
 OLD_VERSION=1.93
 
 bump_version() {
-    echo Bumping version $VER_FULL into ${1}...
+    echo Bumping version $VER_FULL into ${1}... >&2
 
     # Detect BSD version GNU
     if sed --version >/dev/null 2>&1
