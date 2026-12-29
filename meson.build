@@ -18,18 +18,18 @@ project(
 host_os = host_machine.system()
 c_family = ['c', 'cpp', 'objc']
 
-version_string = meson.project_version()
-
+bash = find_program('bash', required: true)
 bump_env = environment()
-bump_env.set('VER_FULL', version_string)
+bump_env.set('VER_FULL', meson.project_version())
 run_command(
-  'bash',
-  files('ShellScripts/common/bump_version.sh'),
-        meson.project_build_root(),
-  check: true,
-  env: bump_env,
+    bash,
+    meson.project_source_root() / 'ShellScripts/common/bump_version.sh',
+    meson.project_build_root(),
+    check: true,
+    env: bump_env,
 )
 
+version_string = meson.project_version()
 cat_cmd = find_program('cat', required: true)
 version_file = meson.project_build_root() / '.meson_version'
 cat_result = run_command(cat_cmd, version_file, check: true)
