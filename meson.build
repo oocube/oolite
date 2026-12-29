@@ -27,6 +27,7 @@ run_command(
     meson.project_build_root(),
     check: true,
     env: bump_env,
+    capture: false,
 )
 
 version_string = meson.project_version()
